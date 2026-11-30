@@ -241,32 +241,6 @@ img {
   transform: rotate(-4deg);
 }
 
-.hero-index {
-  position: absolute;
-  right: -4.8rem;
-  bottom: 0;
-  margin: 0;
-  color: #fff;
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  transform: rotate(90deg);
-  transform-origin: bottom left;
-}
-
-.hero-side {
-  position: absolute;
-  top: 50%;
-  left: 1.2rem;
-  margin: 0;
-  font-size: 0.58rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  transform: rotate(-90deg) translateX(-50%);
-  transform-origin: left top;
-}
-
 .scroll-cue {
   position: absolute;
   bottom: 1.5rem;
@@ -684,7 +658,8 @@ img {
 .about {
   position: relative;
   display: grid;
-  grid-template-columns: 0.25fr 0.8fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
   gap: clamp(2rem, 7vw, 8rem);
   padding: clamp(6rem, 13vw, 12rem) clamp(1.25rem, 7vw, 8rem);
   background: var(--paper-light);
@@ -700,16 +675,8 @@ img {
   content: "";
 }
 
-.about-number {
-  margin: 0;
-  color: var(--orange);
-  font-size: clamp(2rem, 4vw, 4rem);
-  font-weight: 900;
-  line-height: 0.86;
-  letter-spacing: -0.07em;
-}
-
 .about h2 {
+  max-width: 10ch;
   margin: 0;
   font-size: clamp(3rem, 6vw, 6.5rem);
   font-weight: 300;
@@ -863,14 +830,6 @@ dialog::backdrop {
     font-size: clamp(4rem, 12vw, 7rem);
   }
 
-  .about {
-    grid-template-columns: auto 1fr;
-  }
-
-  .about-copy {
-    grid-column: 2;
-  }
-
 }
 
 @media (max-width: 680px) {
@@ -921,9 +880,7 @@ dialog::backdrop {
     margin-top: -1rem;
   }
 
-  .hero-side,
-  .scroll-cue,
-  .hero-index {
+  .scroll-cue {
     display: none;
   }
 
@@ -1002,16 +959,6 @@ dialog::backdrop {
   .about {
     grid-template-columns: 1fr;
     padding-top: 6rem;
-  }
-
-  .about-copy {
-    grid-column: auto;
-  }
-
-  .about-number {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.25rem;
   }
 
   .about h2 {
