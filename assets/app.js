@@ -1,284 +1,347 @@
 const PAGE_COUNT = 22;
-const pagePath = (number) => `assets/pages/page-${String(number).padStart(2, "0")}.jpg`;
+const PAGE_RATIO = 1240 / 1754;
+const MOBILE = window.matchMedia("(max-width: 680px)");
+const formatPage = (page) => String(page).padStart(2, "0");
+const pagePath = (page) => `assets/pages/page-${formatPage(page)}.jpg`;
 
 const reader = document.querySelector(".reader");
-const book = document.querySelector("[data-book]");
-const stage = document.querySelector("[data-book-stage]");
-const mobileFigure = document.querySelector("[data-mobile-page]");
+const shell = reader.querySelector(".reader-shell");
+const book = reader.querySelector("[data-book]");
+const stage = reader.querySelector("[data-book-stage]");
+const mobileFigure = reader.querySelector("[data-mobile-page]");
 const mobileImage = mobileFigure.querySelector("img");
-const previousButton = document.querySelector("[data-prev]");
-const nextButton = document.querySelector("[data-next]");
-const pageStatus = document.querySelector("[data-page-status]");
-const progress = document.querySelector("[data-progress]");
-const pagesDialog = document.querySelector("[data-pages-dialog]");
-const thumbnailsGrid = document.querySelector("[data-thumbnails-grid]");
-const zoomDialog = document.querySelector("[data-zoom-dialog]");
-const zoomImage = document.querySelector("[data-zoom-image]");
-const zoomLabel = zoomDialog.querySelector("[data-zoom-label]");
-const mobileMedia = window.matchMedia("(max-width: 680px)");
+const previousButton = reader.querySelector("[data-prev]");
+const nextButton = reader.querySelector("[data-next]");
+const pageStatus = reader.querySelector("[data-page-status]");
+const progress = reader.querySelector("[data-progress]");
+const pagesDialog = reader.querySelector("[data-pages-dialog]");
+const thumbnailsGrid = reader.querySelector("[data-thumbnails-grid]");
+const fullscreenButton = reader.querySelector("[data-fullscreen]");
+const zoomView = reader.querySelector("[data-zoom-view]");
+const zoomSpread = reader.querySelector("[data-zoom-spread]");
+const zoomTrigger = reader.querySelector("[data-zoom-trigger]");
+const zoomOptions = reader.querySelector("[data-zoom-options]");
+const zoomChoices = [...zoomOptions.querySelectorAll("[data-scale]")];
+const zoomOut = reader.querySelector("[data-zoom-out]");
+const zoomIn = reader.querySelector("[data-zoom-in]");
+const zoomLevels = zoomChoices.map((choice) => Number(choice.dataset.scale));
 
-let currentSpread = 0;
-let currentMobilePage = 1;
-let pointerStartX = null;
-let pointerStartTime = null;
+let currentPage = 1;
+let zoomIndex = 0;
+let pan = null;
 
-function createFace(pageNumber, side) {
-  const face = document.createElement("div");
-  face.className = `page-face page-${side}`;
-  face.dataset.page = String(pageNumber);
+const spreadFor = (page) => Math.floor(page / 2);
 
-  const image = document.createElement("img");
-  image.src = pagePath(pageNumber);
-  image.alt = `Portfolio page ${pageNumber}`;
-  image.width = 1240;
-  image.height = 1754;
-  image.loading = pageNumber <= 3 ? "eager" : "lazy";
+function visiblePages() {
+  if (MOBILE.matches || currentPage === 1 || currentPage === PAGE_COUNT) return [currentPage];
+  const left = spreadFor(currentPage) * 2;
+  return [left, left + 1];
+}
+
+function pageImage(page) {
+  const image = new Image(1240, 1754);
+  image.src = pagePath(page);
+  image.alt = page === 1 ? "Front cover" : page === PAGE_COUNT ? "Back cover" : `Portfolio page ${page}`;
   image.decoding = "async";
-  face.append(image);
-  return face;
+  image.draggable = false;
+  return image;
 }
 
 function buildBook() {
-  const fragment = document.createDocumentFragment();
-
-  for (let page = 1; page <= PAGE_COUNT; page += 2) {
+  const sheets = [];
+  // Each physical sheet has an odd-numbered front and the next even-numbered back.
+  for (let page = 1; page < PAGE_COUNT; page += 2) {
     const sheet = document.createElement("div");
     sheet.className = "sheet";
-    sheet.dataset.sheet = String((page - 1) / 2);
-    sheet.append(createFace(page, "front"));
-    if (page + 1 <= PAGE_COUNT) sheet.append(createFace(page + 1, "back"));
-    fragment.append(sheet);
-  }
 
-  book.append(fragment);
+    for (const [side, number] of [["front", page], ["back", page + 1]]) {
+      const face = document.createElement("div");
+      face.className = `page-face page-${side}`;
+      face.dataset.page = number;
+      const image = pageImage(number);
+      image.loading = number <= 3 ? "eager" : "lazy";
+      face.append(image);
+      sheet.append(face);
+    }
+    sheets.push(sheet);
+  }
+  book.append(...sheets);
+  return sheets;
 }
 
 function buildThumbnails() {
-  const fragment = document.createDocumentFragment();
-
   for (let page = 1; page <= PAGE_COUNT; page += 1) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "thumbnail";
-    button.dataset.goToPage = String(page);
-    button.innerHTML = `
-      <img src="${pagePath(page)}" alt="Preview of portfolio page ${page}" loading="lazy" width="1240" height="1754">
-      <span>${String(page).padStart(2, "0")}</span>
-    `;
-    fragment.append(button);
+    button.dataset.goToPage = page;
+    const image = pageImage(page);
+    image.alt = "";
+    image.loading = "lazy";
+    const label = document.createElement("span");
+    label.textContent = `Page ${formatPage(page)}`;
+    button.append(image, label);
+    thumbnailsGrid.append(button);
   }
-
-  thumbnailsGrid.append(fragment);
 }
 
-function spreadLabel() {
-  if (currentSpread === 0) return `Cover · 01 / ${PAGE_COUNT}`;
-  if (currentSpread === PAGE_COUNT / 2) return `Back cover · ${PAGE_COUNT} / ${PAGE_COUNT}`;
-  const left = currentSpread * 2;
-  const right = left + 1;
-  return `${String(left).padStart(2, "0")}—${String(right).padStart(2, "0")} / ${PAGE_COUNT}`;
-}
+const sheets = buildBook();
+buildThumbnails();
 
-function desktopVisiblePage() {
-  if (currentSpread === 0) return 1;
-  if (currentSpread === PAGE_COUNT / 2) return PAGE_COUNT;
-  return Math.min(PAGE_COUNT, currentSpread * 2 + 1);
-}
-
-function visiblePage() {
-  return mobileMedia.matches ? currentMobilePage : desktopVisiblePage();
-}
-
-function updateBook() {
-  const sheets = [...book.querySelectorAll(".sheet")];
+function updateBook(pages) {
+  const spread = spreadFor(currentPage);
   sheets.forEach((sheet, index) => {
-    const isFlipped = index < currentSpread;
-    sheet.classList.toggle("flipped", isFlipped);
-    sheet.style.zIndex = isFlipped ? String(index + 1) : String(sheets.length - index + 1);
-  });
-
-  previousButton.disabled = currentSpread === 0;
-  nextButton.disabled = currentSpread === sheets.length;
-  pageStatus.textContent = spreadLabel();
-  progress.style.width = `${(currentSpread / sheets.length) * 100}%`;
-  preloadAround(visiblePage());
-}
-
-function updateMobilePage(direction = 1, immediate = false) {
-  const render = () => {
-    mobileImage.src = pagePath(currentMobilePage);
-    mobileImage.alt = `Portfolio page ${currentMobilePage}`;
-    if (mobileMedia.matches) {
-      pageStatus.textContent = `${String(currentMobilePage).padStart(2, "0")} / ${PAGE_COUNT}`;
-      progress.style.width = `${((currentMobilePage - 1) / (PAGE_COUNT - 1)) * 100}%`;
-      previousButton.disabled = currentMobilePage === 1;
-      nextButton.disabled = currentMobilePage === PAGE_COUNT;
+    const flipped = index < spread;
+    sheet.classList.toggle("flipped", flipped);
+    sheet.style.zIndex = flipped ? index + 1 : sheets.length - index + 1;
+    for (const face of sheet.children) {
+      face.setAttribute("aria-hidden", String(!pages.includes(Number(face.dataset.page))));
     }
-    mobileFigure.classList.remove("changing");
-    preloadAround(currentMobilePage);
+  });
+}
+
+function layoutZoom(anchor = { x: 0.5, y: 0 }) {
+  if (zoomView.hidden) return;
+  const ratio = PAGE_RATIO * zoomSpread.childElementCount;
+  const inset = 32;
+  const fitWidth = Math.min(shell.clientWidth - inset, (shell.clientHeight - inset) * ratio);
+  zoomSpread.style.width = `${Math.max(1, fitWidth) * zoomLevels[zoomIndex]}px`;
+  zoomView.scrollLeft = zoomView.scrollWidth * anchor.x - zoomView.clientWidth / 2;
+  zoomView.scrollTop = anchor.y === 0 ? 0 : zoomView.scrollHeight * anchor.y - zoomView.clientHeight / 2;
+}
+
+function renderZoom(pages, anchor) {
+  const current = [...zoomSpread.children].map((image) => Number(image.dataset.page));
+  if (current.join() !== pages.join()) {
+    zoomSpread.replaceChildren(...pages.map((page) => {
+      const image = pageImage(page);
+      image.dataset.page = page;
+      return image;
+    }));
+  }
+  layoutZoom(anchor);
+}
+
+function setZoom(index) {
+  const wasFit = zoomView.hidden;
+  const anchor = wasFit ? undefined : {
+    x: (zoomView.scrollLeft + zoomView.clientWidth / 2) / zoomView.scrollWidth,
+    y: (zoomView.scrollTop + zoomView.clientHeight / 2) / zoomView.scrollHeight,
   };
-
-  if (immediate) {
-    render();
-    return;
+  zoomIndex = Math.max(0, Math.min(zoomLevels.length - 1, index));
+  const label = zoomChoices[zoomIndex].textContent;
+  zoomTrigger.textContent = label;
+  zoomTrigger.setAttribute("aria-label", `Zoom level: ${label}`);
+  zoomChoices.forEach((choice, position) => choice.setAttribute("aria-pressed", String(position === zoomIndex)));
+  zoomOut.disabled = zoomIndex === 0;
+  zoomIn.disabled = zoomIndex === zoomLevels.length - 1;
+  reader.classList.toggle("is-zoomed", zoomIndex > 0);
+  zoomView.hidden = zoomIndex === 0;
+  if (!zoomView.hidden) {
+    renderZoom(visiblePages(), anchor);
+    if (wasFit && document.fullscreenElement !== reader) {
+      reader.scrollIntoView({ behavior: "instant", block: "start" });
+    }
   }
-
-  mobileFigure.style.setProperty("--mobile-direction", `${direction * 1.2}rem`);
-  mobileFigure.classList.add("changing");
-  window.setTimeout(render, 170);
 }
 
-function preloadAround(page) {
-  [page - 1, page + 1, page + 2]
-    .filter((number) => number >= 1 && number <= PAGE_COUNT)
-    .forEach((number) => {
-      const image = new Image();
-      image.src = pagePath(number);
-    });
-}
-
-function next() {
-  if (mobileMedia.matches) {
-    if (currentMobilePage >= PAGE_COUNT) return;
-    currentMobilePage += 1;
-    updateMobilePage(1);
-    return;
+function renderPage() {
+  const pages = visiblePages();
+  const first = pages[0];
+  const last = pages.at(-1);
+  updateBook(pages);
+  if (MOBILE.matches && mobileImage.getAttribute("src") !== pagePath(first)) {
+    mobileImage.src = pagePath(first);
+    mobileImage.alt = `Portfolio page ${first}`;
   }
-
-  const sheets = book.querySelectorAll(".sheet");
-  if (currentSpread >= sheets.length) return;
-  sheets[currentSpread]?.classList.add("turning");
-  currentSpread += 1;
-  updateBook();
-  window.setTimeout(() => sheets[currentSpread - 1]?.classList.remove("turning"), 850);
-}
-
-function previous() {
-  if (mobileMedia.matches) {
-    if (currentMobilePage <= 1) return;
-    currentMobilePage -= 1;
-    updateMobilePage(-1);
-    return;
+  previousButton.disabled = first === 1;
+  nextButton.disabled = last === PAGE_COUNT;
+  pageStatus.textContent = `${pages.map(formatPage).join("–")} / ${PAGE_COUNT}`;
+  progress.style.width = `${((last - 1) / (PAGE_COUNT - 1)) * 100}%`;
+  if (!zoomView.hidden) renderZoom(pages);
+  for (const page of [first - 1, last + 1, last + 2]) {
+    if (page > 0 && page <= PAGE_COUNT) pageImage(page);
   }
-
-  if (currentSpread <= 0) return;
-  currentSpread -= 1;
-  const sheet = book.querySelectorAll(".sheet")[currentSpread];
-  sheet?.classList.add("turning");
-  updateBook();
-  window.setTimeout(() => sheet?.classList.remove("turning"), 850);
 }
 
 function goToPage(page) {
-  const target = Math.max(1, Math.min(PAGE_COUNT, Number(page)));
-  currentMobilePage = target;
-  currentSpread = target === 1 ? 0 : Math.ceil((target - 1) / 2);
-  updateBook();
-  updateMobilePage(1, true);
-  reader.scrollIntoView({ behavior: "smooth", block: "start" });
+  currentPage = Math.max(1, Math.min(PAGE_COUNT, page));
+  renderPage();
 }
 
-function showZoom() {
-  const page = visiblePage();
-  zoomImage.src = pagePath(page);
-  zoomImage.alt = `Enlarged portfolio page ${page}`;
-  zoomLabel.textContent = `Page ${String(page).padStart(2, "0")} / ${PAGE_COUNT}`;
-  zoomDialog.showModal();
-  document.body.classList.add("dialog-open");
+function turn(direction) {
+  const pages = visiblePages();
+  const page = direction > 0 ? pages.at(-1) + 1 : pages[0] - 1;
+  if (page < 1 || page > PAGE_COUNT) return;
+
+  if (!MOBILE.matches && zoomView.hidden) {
+    const sheet = sheets[Math.min(spreadFor(currentPage), spreadFor(page))];
+    sheet.classList.add("turning");
+    window.setTimeout(() => sheet.classList.remove("turning"), 850);
+  }
+  goToPage(page);
 }
 
-function closeDialog(dialog) {
-  dialog.close();
-  document.body.classList.remove("dialog-open");
+previousButton.addEventListener("click", () => turn(-1));
+nextButton.addEventListener("click", () => turn(1));
+zoomOut.addEventListener("click", () => setZoom(zoomIndex - 1));
+zoomIn.addEventListener("click", () => setZoom(zoomIndex + 1));
+
+function toggleZoomOptions(open, restoreFocus = false) {
+  zoomOptions.hidden = !open;
+  zoomTrigger.setAttribute("aria-expanded", String(open));
+  if (open) zoomChoices[zoomIndex].focus({ preventScroll: true });
+  else if (restoreFocus) zoomTrigger.focus({ preventScroll: true });
 }
 
-previousButton.addEventListener("click", previous);
-nextButton.addEventListener("click", next);
-
-stage.addEventListener("click", (event) => {
-  const bounds = stage.getBoundingClientRect();
-  if (event.clientX < bounds.left + bounds.width / 2) previous();
-  else next();
+zoomTrigger.addEventListener("click", () => toggleZoomOptions(zoomOptions.hidden, true));
+zoomChoices.forEach((choice, index) => {
+  choice.addEventListener("click", () => {
+    setZoom(index);
+    toggleZoomOptions(false, true);
+  });
 });
 
-stage.addEventListener("dblclick", (event) => {
+zoomOptions.addEventListener("keydown", (event) => {
+  const index = zoomChoices.indexOf(event.target);
+  if (event.key === "Escape") {
+    toggleZoomOptions(false, true);
+  } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    const direction = event.key === "ArrowDown" ? 1 : -1;
+    zoomChoices[(index + direction + zoomChoices.length) % zoomChoices.length].focus({ preventScroll: true });
+  } else {
+    return;
+  }
   event.preventDefault();
-  showZoom();
+  event.stopPropagation();
 });
 
-[stage, mobileFigure].forEach((element) => {
-  element.addEventListener("pointerdown", (event) => {
-    pointerStartX = event.clientX;
-    pointerStartTime = performance.now();
-  });
-
-  element.addEventListener("pointerup", (event) => {
-    if (pointerStartX === null) return;
-    const distance = event.clientX - pointerStartX;
-    const elapsed = performance.now() - pointerStartTime;
-    pointerStartX = null;
-    pointerStartTime = null;
-    if (Math.abs(distance) < 48 || elapsed > 700) return;
-    if (distance < 0) next();
-    else previous();
-  });
+zoomTrigger.parentElement.addEventListener("focusout", (event) => {
+  if (!zoomTrigger.parentElement.contains(event.relatedTarget)) toggleZoomOptions(false);
 });
 
-mobileFigure.addEventListener("click", showZoom);
+document.addEventListener("pointerdown", (event) => {
+  if (!zoomOptions.hidden && !zoomTrigger.parentElement.contains(event.target)) toggleZoomOptions(false);
+});
 
-document.querySelector("[data-thumbnails]").addEventListener("click", () => {
+for (const surface of [stage, mobileFigure]) {
+  let start = null;
+  let swiped = false;
+  surface.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    start = { x: event.clientX, y: event.clientY };
+    swiped = false;
+  });
+  surface.addEventListener("pointercancel", () => { start = null; });
+  surface.addEventListener("pointerup", (event) => {
+    if (!start) return;
+    const x = event.clientX - start.x;
+    const y = event.clientY - start.y;
+    start = null;
+    swiped = Math.abs(x) > 48 && Math.abs(x) > Math.abs(y);
+    if (swiped) turn(x < 0 ? 1 : -1);
+  });
+  surface.addEventListener("click", (event) => {
+    if (swiped) return;
+    if (surface === mobileFigure) {
+      setZoom(1);
+      return;
+    }
+    const bounds = book.getBoundingClientRect();
+    turn(event.clientX < bounds.left + bounds.width / 2 ? -1 : 1);
+  });
+}
+
+zoomView.addEventListener("pointerdown", (event) => {
+  if (event.pointerType !== "mouse" || event.button !== 0) return;
+  pan = {
+    x: event.clientX + zoomView.scrollLeft,
+    y: event.clientY + zoomView.scrollTop,
+  };
+  zoomView.setPointerCapture(event.pointerId);
+  zoomView.classList.add("is-panning");
+});
+
+zoomView.addEventListener("pointermove", (event) => {
+  if (!pan) return;
+  zoomView.scrollLeft = pan.x - event.clientX;
+  zoomView.scrollTop = pan.y - event.clientY;
+});
+
+zoomView.addEventListener("lostpointercapture", () => {
+  pan = null;
+  zoomView.classList.remove("is-panning");
+});
+
+reader.querySelector("[data-thumbnails]").addEventListener("click", () => {
+  const pages = visiblePages();
+  for (const thumbnail of thumbnailsGrid.children) {
+    thumbnail.classList.toggle("is-current", pages.includes(Number(thumbnail.dataset.goToPage)));
+  }
   pagesDialog.showModal();
   document.body.classList.add("dialog-open");
 });
 
-document.querySelector("[data-close-pages]").addEventListener("click", () => closeDialog(pagesDialog));
-document.querySelector("[data-zoom]").addEventListener("click", showZoom);
-document.querySelector("[data-close-zoom]").addEventListener("click", () => closeDialog(zoomDialog));
+reader.querySelector("[data-close-pages]").addEventListener("click", () => pagesDialog.close());
+pagesDialog.addEventListener("close", () => document.body.classList.remove("dialog-open"));
 
 thumbnailsGrid.addEventListener("click", (event) => {
   const target = event.target.closest("[data-go-to-page]");
   if (!target) return;
-  closeDialog(pagesDialog);
-  goToPage(target.dataset.goToPage);
+  goToPage(Number(target.dataset.goToPage));
+  pagesDialog.close();
 });
 
-document.querySelector("[data-fullscreen]").addEventListener("click", async () => {
+fullscreenButton.hidden = !document.fullscreenEnabled;
+fullscreenButton.addEventListener("click", async () => {
   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
+    if (document.fullscreenElement === reader) await document.exitFullscreen();
     else await reader.requestFullscreen();
   } catch {
-    // Fullscreen is optional and can be blocked by browser policy.
+    // Some browser embeds block fullscreen.
   }
 });
 
-[pagesDialog, zoomDialog].forEach((dialog) => {
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) closeDialog(dialog);
-  });
-
-  dialog.addEventListener("close", () => document.body.classList.remove("dialog-open"));
+document.addEventListener("fullscreenchange", () => {
+  const active = document.fullscreenElement === reader;
+  fullscreenButton.setAttribute("aria-pressed", String(active));
+  fullscreenButton.title = active ? "Exit full screen" : "Full screen";
+  fullscreenButton.setAttribute("aria-label", fullscreenButton.title);
 });
 
 document.addEventListener("keydown", (event) => {
-  if (pagesDialog.open || zoomDialog.open) return;
-  if (event.key === "ArrowRight" || event.key === "PageDown") next();
-  if (event.key === "ArrowLeft" || event.key === "PageUp") previous();
-  if (event.key === "Home") goToPage(1);
-  if (event.key === "End") goToPage(PAGE_COUNT);
-  if (event.key.toLowerCase() === "f") document.querySelector("[data-fullscreen]").click();
-});
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+      pagesDialog.open || !zoomOptions.hidden ||
+      event.target.closest?.("input, select, textarea, [contenteditable]")) return;
 
-mobileMedia.addEventListener("change", () => {
-  if (mobileMedia.matches) {
-    currentMobilePage = desktopVisiblePage();
-    updateMobilePage(1, true);
-  } else {
-    currentSpread = currentMobilePage === 1 ? 0 : Math.ceil((currentMobilePage - 1) / 2);
-    updateBook();
+  const bounds = reader.getBoundingClientRect();
+  const middle = window.innerHeight / 2;
+  if (!reader.contains(event.target) && !(bounds.top <= middle && bounds.bottom > middle)) return;
+
+  switch (event.key) {
+    case "ArrowRight":
+    case "PageDown": turn(1); break;
+    case "ArrowLeft":
+    case "PageUp": turn(-1); break;
+    case "Home": goToPage(1); break;
+    case "End": goToPage(PAGE_COUNT); break;
+    case "+": setZoom(zoomIndex + 1); break;
+    case "-": setZoom(zoomIndex - 1); break;
+    case "0": setZoom(0); break;
+    case "Escape":
+      if (zoomView.hidden || document.fullscreenElement) return;
+      setZoom(0);
+      break;
+    case "f":
+      if (fullscreenButton.hidden) return;
+      fullscreenButton.click();
+      break;
+    default: return;
   }
+  event.preventDefault();
 });
 
-buildBook();
-buildThumbnails();
-updateBook();
-updateMobilePage(1, true);
+MOBILE.addEventListener("change", renderPage);
+new ResizeObserver(() => layoutZoom()).observe(shell);
+setZoom(0);
+renderPage();

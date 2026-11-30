@@ -50,26 +50,15 @@
         </a>
       </section>
 
-      <section class="reader" id="portfolio-reader" aria-labelledby="reader-title">
+      <section class="reader" id="portfolio-reader" aria-labelledby="reader-title" tabindex="-1">
         <header class="reader-header">
-          <div>
-            <p class="reader-kicker">Interactive edition</p>
-            <h2 id="reader-title">Selected works</h2>
-          </div>
-          <div class="reader-tools" aria-label="Reader tools">
-            <button type="button" class="tool-button" data-thumbnails>All pages</button>
-            <button type="button" class="tool-button" data-zoom>Zoom</button>
-            <button type="button" class="tool-button" data-fullscreen>Fullscreen</button>
-            <a class="tool-button tool-download" href="assets/elena-picchetti-portfolio-2026.pdf" download>PDF ↓</a>
-          </div>
+          <h2 id="reader-title">Selected works</h2>
+          <p class="reader-hint"><span class="desktop-hint"><kbd>←</kbd> <kbd>→</kbd> to turn pages</span><span class="mobile-hint">Swipe to turn pages</span></p>
+          <p class="reader-hint zoom-hint">Drag to pan · <kbd>←</kbd> <kbd>→</kbd> to turn pages</p>
         </header>
 
         <div class="reader-shell">
-          <button type="button" class="turn-button turn-prev" data-prev aria-label="Previous page">
-            <span aria-hidden="true">←</span>
-          </button>
-
-          <div class="book-stage" data-book-stage aria-label="Interactive portfolio. Use the arrow keys or the buttons to turn pages.">
+          <div class="book-stage" data-book-stage>
             <div class="book" data-book></div>
             <div class="book-shadow" aria-hidden="true"></div>
           </div>
@@ -78,16 +67,55 @@
             <img src="assets/pages/page-01.jpg" alt="Portfolio page 1" width="1240" height="1754">
           </figure>
 
-          <button type="button" class="turn-button turn-next" data-next aria-label="Next page">
-            <span aria-hidden="true">→</span>
-          </button>
+          <div class="zoom-view" data-zoom-view aria-label="Magnified portfolio" hidden>
+            <div class="zoom-mat"><div class="zoom-spread" data-zoom-spread></div></div>
+          </div>
         </div>
 
         <footer class="reader-footer">
-          <p class="reader-hint"><span class="desktop-hint">Click the page, drag, or use ← →</span><span class="mobile-hint">Swipe or use the arrows</span></p>
           <div class="reader-progress" aria-hidden="true"><i data-progress></i></div>
-          <p class="page-status" data-page-status aria-live="polite">Cover · 01 / 22</p>
+          <div class="reader-controls">
+            <div class="control-group page-controls" role="group" aria-label="Page navigation">
+              <button type="button" class="control-button index-button" data-thumbnails aria-label="Page index" title="Page index">
+                <span class="reader-icon icon-grid" aria-hidden="true"></span><span class="index-label">Index</span>
+              </button>
+              <button type="button" class="control-button" data-prev aria-label="Previous page" title="Previous page (←)">‹</button>
+              <p class="page-status" data-page-status aria-live="polite">01 / 22</p>
+              <button type="button" class="control-button" data-next aria-label="Next page" title="Next page (→)">›</button>
+            </div>
+            <div class="control-group zoom-controls" role="group" aria-label="Magnification">
+              <button type="button" class="control-button" data-zoom-out aria-label="Zoom out" title="Zoom out (−)">−</button>
+              <div class="zoom-choice">
+                <button type="button" class="zoom-trigger" data-zoom-trigger aria-label="Zoom level: Fit" aria-expanded="false" aria-controls="zoom-options">Fit</button>
+                <div class="zoom-options" id="zoom-options" data-zoom-options role="group" aria-label="Zoom levels" hidden>
+                  <button type="button" data-scale="1">Fit</button>
+                  <button type="button" data-scale="1.25">125%</button>
+                  <button type="button" data-scale="1.5">150%</button>
+                  <button type="button" data-scale="2">200%</button>
+                  <button type="button" data-scale="2.5">250%</button>
+                  <button type="button" data-scale="3">300%</button>
+                </div>
+              </div>
+              <button type="button" class="control-button" data-zoom-in aria-label="Zoom in" title="Zoom in (+)">+</button>
+            </div>
+            <div class="control-group output-controls" role="group" aria-label="Display and download">
+              <button type="button" class="control-button fullscreen-button" data-fullscreen aria-label="Full screen" aria-pressed="false" title="Full screen">
+                <span class="reader-icon icon-fullscreen" aria-hidden="true"></span>
+              </button>
+              <a class="control-button" href="assets/elena-picchetti-portfolio-2026.pdf" download aria-label="Download PDF" title="Download PDF">
+                <span class="reader-icon icon-download" aria-hidden="true">↓</span>
+              </a>
+            </div>
+          </div>
         </footer>
+
+        <dialog class="pages-dialog" data-pages-dialog aria-labelledby="pages-title">
+          <div class="dialog-header">
+            <h2 id="pages-title">Page index</h2>
+            <button type="button" class="dialog-close" data-close-pages aria-label="Close page index" autofocus>×</button>
+          </div>
+          <div class="thumbnail-grid" data-thumbnails-grid></div>
+        </dialog>
       </section>
 
       <section class="about" id="about" aria-labelledby="about-title">
@@ -116,21 +144,5 @@
       <a href="#top">Back to top ↑</a>
     </footer>
 
-    <dialog class="pages-dialog" data-pages-dialog aria-labelledby="pages-title">
-      <div class="dialog-header">
-        <div>
-          <p class="reader-kicker">Portfolio index</p>
-          <h2 id="pages-title">All pages</h2>
-        </div>
-        <button type="button" class="dialog-close" data-close-pages aria-label="Close page index">×</button>
-      </div>
-      <div class="thumbnail-grid" data-thumbnails-grid></div>
-    </dialog>
-
-    <dialog class="zoom-dialog" data-zoom-dialog aria-label="Enlarged portfolio page">
-      <button type="button" class="dialog-close zoom-close" data-close-zoom aria-label="Close enlarged page">×</button>
-      <img src="assets/pages/page-01.jpg" alt="Enlarged portfolio page 1" data-zoom-image>
-      <p data-zoom-label>Page 01 / 22</p>
-    </dialog>
   </body>
 </html>
