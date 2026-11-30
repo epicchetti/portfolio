@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ff5b24">
+    <meta name="description" content="Selected architecture, landscape and urban design work by Elena Picchetti.">
+    <title>Elena Picchetti — Architectural Portfolio</title>
+    <link rel="preload" as="image" href="assets/pages/page-01.jpg">
+    <link rel="stylesheet" href="assets/style.css">
+    <script src="assets/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#portfolio-reader">Skip to portfolio</a>
+
+    <header class="site-header" aria-label="Primary navigation">
+      <a class="monogram" href="#top" aria-label="Elena Picchetti, home">EP<span>.</span></a>
+      <p>Architectural design<br>and projects</p>
+      <a class="header-link" href="assets/elena-picchetti-portfolio-2026.pdf" download>
+        Download PDF <span aria-hidden="true">↓</span>
+      </a>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Portfolio / Selected works / 2022—2026</p>
+          <h1 id="hero-title">Elena<br><span>Picchetti</span></h1>
+          <p class="hero-role">Architecture, landscape<br>and urban design.</p>
+          <p class="hero-intro">
+            A selection of nine projects shaped by context, material detail and the relationship between built and natural environments.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#portfolio-reader" data-open-reader>
+              Explore the portfolio <span aria-hidden="true">→</span>
+            </a>
+            <a class="button button-quiet" href="#about">About Elena</a>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-label="Portfolio cover">
+          <div class="cover-shadow" aria-hidden="true"></div>
+          <img src="assets/pages/page-01.jpg" alt="Cover of Elena Picchetti's 2026 architecture portfolio" width="1240" height="1754">
+          <p class="hero-index" aria-hidden="true">01 / 22</p>
+        </div>
+
+        <p class="hero-side" aria-hidden="true">Architectural portfolio — MMXXVI</p>
+        <a class="scroll-cue" href="#portfolio-reader">
+          <span>Scroll to explore</span><i aria-hidden="true"></i>
+        </a>
+      </section>
+
+      <section class="reader" id="portfolio-reader" aria-labelledby="reader-title">
+        <header class="reader-header">
+          <div>
+            <p class="reader-kicker">Interactive edition</p>
+            <h2 id="reader-title">Selected works</h2>
+          </div>
+          <div class="reader-tools" aria-label="Reader tools">
+            <button type="button" class="tool-button" data-thumbnails>All pages</button>
+            <button type="button" class="tool-button" data-zoom>Zoom</button>
+            <button type="button" class="tool-button" data-fullscreen>Fullscreen</button>
+            <a class="tool-button tool-download" href="assets/elena-picchetti-portfolio-2026.pdf" download>PDF ↓</a>
+          </div>
+        </header>
+
+        <div class="reader-shell">
+          <button type="button" class="turn-button turn-prev" data-prev aria-label="Previous page">
+            <span aria-hidden="true">←</span>
+          </button>
+
+          <div class="book-stage" data-book-stage aria-label="Interactive portfolio. Use the arrow keys or the buttons to turn pages.">
+            <div class="book" data-book></div>
+            <div class="book-shadow" aria-hidden="true"></div>
+          </div>
+
+          <figure class="mobile-page" data-mobile-page>
+            <img src="assets/pages/page-01.jpg" alt="Portfolio page 1" width="1240" height="1754">
+          </figure>
+
+          <button type="button" class="turn-button turn-next" data-next aria-label="Next page">
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <footer class="reader-footer">
+          <p class="reader-hint"><span class="desktop-hint">Click the page, drag, or use ← →</span><span class="mobile-hint">Swipe or use the arrows</span></p>
+          <div class="reader-progress" aria-hidden="true"><i data-progress></i></div>
+          <p class="page-status" data-page-status aria-live="polite">Cover · 01 / 22</p>
+        </footer>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-title">
+        <p class="about-number" aria-hidden="true">EP / 26</p>
+        <div class="about-title-wrap">
+          <p class="eyebrow">Profile</p>
+          <h2 id="about-title">Design with<br>a sense of place.</h2>
+        </div>
+        <div class="about-copy">
+          <p>
+            Elena Picchetti is an architect with experience across architectural and landscape projects, from early concepts and visualisation to technical development and site work.
+          </p>
+          <p>
+            Her selected work moves between residential renovation, public space, environmental infrastructure and research-led academic projects.
+          </p>
+          <div class="contact-links">
+            <a href="mailto:picchetti99@gmail.com">picchetti99@gmail.com ↗</a>
+            <a href="https://www.linkedin.com/in/elena-picchetti-19b2ab255" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Elena Picchetti © 2026</p>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+
+    <dialog class="pages-dialog" data-pages-dialog aria-labelledby="pages-title">
+      <div class="dialog-header">
+        <div>
+          <p class="reader-kicker">Portfolio index</p>
+          <h2 id="pages-title">All pages</h2>
+        </div>
+        <button type="button" class="dialog-close" data-close-pages aria-label="Close page index">×</button>
+      </div>
+      <div class="thumbnail-grid" data-thumbnails-grid></div>
+    </dialog>
+
+    <dialog class="zoom-dialog" data-zoom-dialog aria-label="Enlarged portfolio page">
+      <button type="button" class="dialog-close zoom-close" data-close-zoom aria-label="Close enlarged page">×</button>
+      <img src="assets/pages/page-01.jpg" alt="Enlarged portfolio page 1" data-zoom-image>
+      <p data-zoom-label>Page 01 / 22</p>
+    </dialog>
+  </body>
+</html>
