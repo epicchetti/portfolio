@@ -20,6 +20,7 @@ const fullscreenButton = reader.querySelector("[data-fullscreen]");
 const zoomView = reader.querySelector("[data-zoom-view]");
 const zoomSpread = reader.querySelector("[data-zoom-spread]");
 const zoomTrigger = reader.querySelector("[data-zoom-trigger]");
+const zoomChoice = zoomTrigger.parentElement;
 const zoomOptions = reader.querySelector("[data-zoom-options]");
 const zoomChoices = [...zoomOptions.querySelectorAll("[data-scale]")];
 const zoomOut = reader.querySelector("[data-zoom-out]");
@@ -216,13 +217,13 @@ zoomOptions.addEventListener("keydown", (event) => {
   event.stopPropagation();
 });
 
-zoomTrigger.parentElement.addEventListener("focusout", (event) => {
-  if (!zoomTrigger.parentElement.contains(event.relatedTarget)) toggleZoomOptions(false);
-});
+function dismissZoomOptionsOutside(event) {
+  if (!zoomOptions.hidden && !zoomChoice.contains(event.target)) toggleZoomOptions(false);
+}
 
-document.addEventListener("pointerdown", (event) => {
-  if (!zoomOptions.hidden && !zoomTrigger.parentElement.contains(event.target)) toggleZoomOptions(false);
-});
+// A touch can blur the focused option before its click, without focusing another element.
+document.addEventListener("focusin", dismissZoomOptionsOutside);
+document.addEventListener("pointerdown", dismissZoomOptionsOutside);
 
 for (const surface of [stage, mobileFigure]) {
   let start = null;

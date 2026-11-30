@@ -522,13 +522,6 @@ img {
   clip-path: polygon(0 0, 37% 0, 37% 63%, 63% 63%, 63% 0, 100% 0, 100% 37%, 0 37%, 0 63%, 100% 63%, 100% 100%, 63% 100%, 63% 75%, 37% 75%, 37% 100%, 0 100%);
 }
 
-.icon-download {
-  height: 1.15rem;
-  border-bottom: 2px solid currentColor;
-  text-align: center;
-  line-height: 0.95rem;
-}
-
 .zoom-choice {
   position: relative;
 }
@@ -922,6 +915,10 @@ dialog::backdrop {
   .index-button {
     margin-right: 0;
     padding: 0;
+  }
+
+  .zoom-options button {
+    min-height: 2.75rem;
   }
 
   .control-group {
